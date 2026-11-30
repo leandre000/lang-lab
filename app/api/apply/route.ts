@@ -94,15 +94,29 @@ export async function POST(request: Request) {
       }),
     ]);
 
-    if (teamResult.error || applicantResult.error) {
-      console.error("[apply] Resend send error:", {
-        teamError: teamResult.error,
-        applicantError: applicantResult.error,
-      });
+    if (teamResult.error) {
+      console.error("[apply] Resend team notification error:", teamResult.error);
       return NextResponse.json(
-        { error: "We could not send your confirmation email right now. Please try again." },
+        { error: "We could not deliver your application right now. Please try again." },
         { status: 502 }
       );
+    }
+
+    if (applicantResult.error) {
+      const isSandboxRestriction =
+        applicantResult.error.statusCode === 403 &&
+        emailConfig.from.endsWith("@resend.dev");
+      if (isSandboxRestriction) {
+        console.warn(
+          "[apply] Applicant confirmation skipped in Resend sandbox mode (verify a domain at resend.com/domains to enable external recipients)."
+        );
+      } else {
+        console.error("[apply] Resend applicant confirmation error:", applicantResult.error);
+        return NextResponse.json(
+          { error: "We could not send your confirmation email right now. Please try again." },
+          { status: 502 }
+        );
+      }
     }
 
     return NextResponse.json({ ok: true });

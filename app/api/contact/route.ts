@@ -87,15 +87,29 @@ export async function POST(request: Request) {
       }),
     ]);
 
-    if (teamResult.error || ackResult.error) {
-      console.error("[contact] Resend send error:", {
-        teamError: teamResult.error,
-        ackError: ackResult.error,
-      });
+    if (teamResult.error) {
+      console.error("[contact] Resend team notification error:", teamResult.error);
       return NextResponse.json(
         { error: "We could not deliver your message right now. Please try again." },
         { status: 502 }
       );
+    }
+
+    if (ackResult.error) {
+      const isSandboxRestriction =
+        ackResult.error.statusCode === 403 &&
+        emailConfig.from.endsWith("@resend.dev");
+      if (isSandboxRestriction) {
+        console.warn(
+          "[contact] Partner acknowledgement skipped in Resend sandbox mode (verify a domain at resend.com/domains to enable external recipients)."
+        );
+      } else {
+        console.error("[contact] Resend acknowledgement error:", ackResult.error);
+        return NextResponse.json(
+          { error: "We could not deliver your message right now. Please try again." },
+          { status: 502 }
+        );
+      }
     }
 
     return NextResponse.json({ ok: true });
