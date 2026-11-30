@@ -1,3 +1,3 @@
-# Language Lab Landing Website
+# Language Lab platform
 
 
