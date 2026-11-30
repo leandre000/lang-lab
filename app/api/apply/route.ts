@@ -1,3 +1,4 @@
+import { render } from "@react-email/render";
 import { NextResponse } from "next/server";
 import { ApplicantConfirmationEmail } from "@/components/emails/applicant-confirmation";
 import { TeamApplicationEmail } from "@/components/emails/team-application";
@@ -67,22 +68,29 @@ export async function POST(request: Request) {
       );
     }
 
+    const [teamHtml, applicantHtml] = await Promise.all([
+      render(TeamApplicationEmail({ data, helpLabel })),
+      render(
+        ApplicantConfirmationEmail({
+          fullName: data.fullName,
+          university: data.university,
+        })
+      ),
+    ]);
+
     const [teamResult, applicantResult] = await Promise.all([
       emailConfig.resend.emails.send({
         from: `${siteConfig.orgName} <${emailConfig.from}>`,
         to: emailConfig.teamInbox,
         replyTo: data.email,
         subject: `New cohort application: ${data.fullName} (${data.university})`,
-        react: TeamApplicationEmail({ data, helpLabel }),
+        html: teamHtml,
       }),
       emailConfig.resend.emails.send({
         from: `${siteConfig.orgName} <${emailConfig.from}>`,
         to: data.email,
         subject: `We received your ${siteConfig.orgName} application`,
-        react: ApplicantConfirmationEmail({
-          fullName: data.fullName,
-          university: data.university,
-        }),
+        html: applicantHtml,
       }),
     ]);
 

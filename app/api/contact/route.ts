@@ -1,3 +1,4 @@
+import { render } from "@react-email/render";
 import { NextResponse } from "next/server";
 import { PartnerAcknowledgementEmail } from "@/components/emails/partner-acknowledgement";
 import { TeamPartnerContactEmail } from "@/components/emails/team-partner-contact";
@@ -60,22 +61,29 @@ export async function POST(request: Request) {
       );
     }
 
+    const [teamHtml, ackHtml] = await Promise.all([
+      render(TeamPartnerContactEmail({ data })),
+      render(
+        PartnerAcknowledgementEmail({
+          name: data.name,
+          organisation: data.organisation,
+        })
+      ),
+    ]);
+
     const [teamResult, ackResult] = await Promise.all([
       emailConfig.resend.emails.send({
         from: `${siteConfig.orgName} <${emailConfig.from}>`,
         to: emailConfig.teamInbox,
         replyTo: data.email,
         subject: `Partner inquiry: ${data.name} (${data.organisation})`,
-        react: TeamPartnerContactEmail({ data }),
+        html: teamHtml,
       }),
       emailConfig.resend.emails.send({
         from: `${siteConfig.orgName} <${emailConfig.from}>`,
         to: data.email,
         subject: `Thank you for contacting ${siteConfig.orgName}`,
-        react: PartnerAcknowledgementEmail({
-          name: data.name,
-          organisation: data.organisation,
-        }),
+        html: ackHtml,
       }),
     ]);
 
