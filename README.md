@@ -1,15 +1,13 @@
-# Language Lab Landing Website
+# RCIL — Research Companionship and Intelligence Lab
 
-A single-page, mission-led landing website for **Language Lab** (`[ORG_NAME]`), an education organisation in Rwanda helping university students learn to argue, use evidence, cite correctly, and defend their own thesis.
+**Developing and enriching universities from within.**
 
-## Tech Stack
+One Next.js App Router application with three integrated surfaces:
+1. **Public Site** (`/`, `/about`, `/privacy`, `/terms`)
+2. **User Portal** (`/portal`, `/portal/ai`, `/portal/sessions`, `/portal/applications`, `/portal/profile`, `/portal/feedback`, `/portal/impact`)
+3. **Admin Portal** (`/admin`, `/admin/applications`, `/admin/users`, `/admin/cohorts`, `/admin/content`, `/admin/inbox`, `/admin/ai-usage`, `/admin/settings`, `/admin/audit-log`)
 
-- **Framework**: Next.js (App Router, TypeScript strict)
-- **Styling**: Tailwind CSS v4 with CSS design tokens (`app/globals.css`)
-- **UI Primitives**: Restyled Radix/shadcn primitives (`components/ui/`)
-- **Animation**: Motion (`motion/react`) + Lenis smooth scrolling (disabled under `prefers-reduced-motion`)
-- **Forms & Validation**: `react-hook-form` + `zod` (shared schemas in `lib/validators/`)
-- **Transactional Email**: Resend + React Email (`app/api/apply/route.ts` & `app/api/contact/route.ts`)
+---
 
 ## Local Setup
 
@@ -18,51 +16,55 @@ A single-page, mission-led landing website for **Language Lab** (`[ORG_NAME]`), 
    npm install
    ```
 
-2. Copy `.env.example` to `.env.local` and fill in your environment variables:
-   ```bash
-   cp .env.example .env.local
-   ```
+2. Copy `.env.example` to `.env.local` and fill in your credentials.
 
-3. Run the development server:
+3. Run database migrations in Supabase:
+   - Open your Supabase project → **SQL Editor**
+   - Paste and run [`supabase/migrations/0001_rcil_schema.sql`](supabase/migrations/0001_rcil_schema.sql)
+
+4. Seed demo data and create the first admin user:
+   ```bash
+   npx tsx supabase/seed/seed.ts
+   ```
+   This uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env.local` and also creates demo student, companion, and funder accounts.
+
+5. Start the development server:
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000).
-
-   > **Note on local development**: When `RESEND_API_KEY`, `EMAIL_FROM`, or `TEAM_INBOX_EMAIL` are not set in `development` mode, `/api/apply` and `/api/contact` log submissions to the server console and return a preview success response so you can test the full form flow locally.
 
 ## Environment Variables
 
-| Variable | Description | Required |
-| --- | --- | --- |
-| `RESEND_API_KEY` | Your Resend API key (`re_...`) | Yes (prod) |
-| `EMAIL_FROM` | Verified sender email (e.g., `hello@languagelab.rw`) | Yes (prod) |
-| `TEAM_INBOX_EMAIL` | Team inbox receiving applications & partner inquiries | Yes (prod) |
-| `NEXT_PUBLIC_SITE_URL` | Canonical production URL (e.g., `https://languagelab.rw`) | Yes |
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Production URL (e.g. `https://rcil.rw`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-only) |
+| `ANTHROPIC_API_KEY` | Anthropic API key for `/portal/ai` |
+| `ANTHROPIC_MODEL` | Optional model override (default `claude-3-5-sonnet-latest`) |
+| `RESEND_API_KEY` | Resend API key |
+| `EMAIL_FROM` | Verified sender address in Resend |
+| `TEAM_INBOX_EMAIL` | RCIL team inbox receiving submissions |
+| `ADMIN_EMAIL` | Email for the initial seeded admin |
+| `ADMIN_PASSWORD` | Password for the initial seeded admin |
+| `CRON_SECRET` | Secret for `/api/cron/session-reminders` |
 
 ## Editing Content
 
-All copy, links, the organisation name (`orgName`), trust line, team members/roles, and FAQ items live in a single typed file:
+- Exact public copy lives in [`lib/content.ts`](lib/content.ts).
+- Org name, contact email, social links, and team members live in [`lib/config.ts`](lib/config.ts).
+- News stories and Ambassadors to Ripple cards are editable live from `/admin/content` and `/admin/cohorts`.
 
-- [`lib/config.ts`](lib/config.ts)
+## Verifying Resend Domain (SPF/DKIM)
 
-Update `siteConfig.orgName` or any section field there without touching UI components.
-
-## Verifying Your Sending Domain in Resend
-
-1. Sign in to [Resend](https://resend.com) and go to **Domains → Add Domain**.
-2. Add your sending domain (e.g. `languagelab.rw`).
-3. Add the provided **SPF** (`TXT`) and **DKIM** (`TXT`/`CNAME`) DNS records in your domain registrar or Cloudflare/Vercel DNS.
-4. Once verified, set `EMAIL_FROM` to an address on that domain (e.g. `hello@languagelab.rw`).
-
-### Optional Upgrade: Appending Submissions to Google Sheets
-
-To also log applications to a Google Sheet, add a Google Service Account (`GOOGLE_SHEETS_CLIENT_EMAIL`, `GOOGLE_SHEETS_PRIVATE_KEY`, `GOOGLE_SHEET_ID`) and append a row inside `app/api/apply/route.ts` right after Zod validation succeeds (using `googleapis` or a lightweight signed JWT `fetch` to the Google Sheets v4 `spreadsheets.values.append` endpoint).
+1. In [Resend](https://resend.com), go to **Domains → Add Domain**.
+2. Add the provided SPF (`TXT`) and DKIM (`TXT`/`CNAME`) DNS records to your DNS provider.
+3. Update `EMAIL_FROM` in Vercel to an address on that domain.
 
 ## Deploying to Vercel
 
-1. Push this repository to GitHub (`https://github.com/leandre000/lang-lab`).
-2. In [Vercel](https://vercel.com), click **Add New → Project** and import the repository.
-3. Add the four environment variables from `.env.example` under **Settings → Environment Variables**.
-4. Click **Deploy**.
-5. Attach your custom domain under **Settings → Domains** and update `NEXT_PUBLIC_SITE_URL` to match.
+1. Import this repository into Vercel (**Add New → Project**).
+2. Add all environment variables from `.env.example` under **Settings → Environment Variables**.
+3. Deploy and attach your custom domain.
+4. In Supabase **Authentication → URL Configuration**, add your production domain and `https://your-domain.com/auth/callback` to **Redirect URLs**.

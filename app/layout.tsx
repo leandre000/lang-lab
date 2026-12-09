@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
-import { LenisProvider } from "@/components/motion/lenis-provider";
-import { ScrollProgress } from "@/components/motion/scroll-progress";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/lib/config";
+import { rcilContent } from "@/lib/content";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
+  weight: ["400", "600", "700"],
   display: "swap",
 });
 
@@ -21,25 +19,30 @@ const inter = Inter({
   display: "swap",
 });
 
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
-  title: siteConfig.seo.title,
-  description: siteConfig.seo.description,
-  alternates: {
-    canonical: "/",
-  },
+  title: `${siteConfig.orgShort} — ${siteConfig.tagline}`,
+  description: rcilContent.hero.sub,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_RW",
     url: "/",
     siteName: siteConfig.orgName,
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: `${siteConfig.orgShort} — ${siteConfig.tagline}`,
+    description: rcilContent.hero.sub,
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.seo.title,
-    description: siteConfig.seo.description,
+    title: `${siteConfig.orgShort} — ${siteConfig.tagline}`,
+    description: rcilContent.hero.sub,
   },
 };
 
@@ -48,7 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     name: siteConfig.orgName,
-    description: siteConfig.seo.description,
+    alternateName: siteConfig.orgShort,
+    description: rcilContent.hero.sub,
     url: siteConfig.siteUrl,
     email: siteConfig.contactEmail,
     address: {
@@ -62,12 +66,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="relative min-h-full bg-[#FAF8F3] text-[#0B2239]">
+      <body className="relative min-h-full bg-[var(--color-paper)] text-[var(--color-navy)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#0B2239] focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-[#FAF8F3] focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#17202A] focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-[#FAF9F5] focus:shadow-lg"
         >
           Skip to content
         </a>
@@ -79,11 +83,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
 
-        <LenisProvider>
-          <ScrollProgress />
-          {children}
-          <Toaster />
-        </LenisProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   );
