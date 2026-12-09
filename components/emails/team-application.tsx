@@ -10,116 +10,55 @@ import {
   Text,
 } from "@react-email/components";
 import { siteConfig } from "@/lib/config";
-import type { ApplyFormValues } from "@/lib/validators/apply";
 
-interface TeamApplicationEmailProps {
-  data: ApplyFormValues;
-  helpLabel: string;
-}
-
-export function TeamApplicationEmail({ data, helpLabel }: TeamApplicationEmailProps) {
-  const rows = [
-    { label: "Full name", value: data.fullName },
-    { label: "Email", value: data.email },
-    { label: "Phone / WhatsApp", value: data.phone },
-    { label: "University", value: data.university },
-    { label: "Faculty / Department", value: data.faculty },
-    { label: "Year of study", value: data.yearOfStudy },
-    { label: "Primary focus", value: helpLabel },
-    { label: "Thesis topic", value: data.thesisTopic },
-  ];
-
+export function TeamApplicationEmail({
+  formLabel,
+  fields,
+}: {
+  formLabel: string;
+  fields: Array<{ label: string; value: string }>;
+}) {
   return (
     <Html>
       <Head />
       <Preview>
-        New cohort application from {data.fullName} ({data.university})
+        New {siteConfig.orgShort} {formLabel}
       </Preview>
-      <Body style={bodyStyle}>
-        <Container style={containerStyle}>
-          <Section style={headerBarStyle} />
-          <Heading style={headingStyle}>
-            New {siteConfig.orgName} Application
+      <Body style={{ backgroundColor: "#FAF9F5", fontFamily: "Inter, sans-serif", padding: "32px 16px" }}>
+        <Container
+          style={{
+            backgroundColor: "#FFFFFF",
+            border: "1px solid #E4E2DB",
+            borderRadius: "20px",
+            maxWidth: "600px",
+            margin: "0 auto",
+            padding: "32px",
+          }}
+        >
+          <Section style={{ height: "6px", backgroundColor: "#117A73", borderRadius: "999px", marginBottom: "20px" }} />
+          <Heading style={{ color: "#17202A", fontSize: "22px", margin: "0 0 8px 0" }}>
+            New {formLabel}
           </Heading>
-          <Text style={leadStyle}>
-            A student has submitted an application for the first cohort. Reply directly to this email to reach {data.fullName}.
+          <Text style={{ color: "#5B6670", fontSize: "14px", margin: "0 0 16px 0" }}>
+            Submitted via {siteConfig.orgShort}. Reply directly to reach the sender.
           </Text>
-          <Hr style={hrStyle} />
-          <Section>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.label} style={{ borderBottom: "1px solid #E6E1D6" }}>
-                    <td style={cellLabelStyle}>{row.label}</td>
-                    <td style={cellValueStyle}>{row.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Section>
+          <Hr style={{ borderColor: "#E4E2DB", margin: "16px 0" }} />
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <tbody>
+              {fields.map((row) => (
+                <tr key={row.label} style={{ borderBottom: "1px solid #E4E2DB" }}>
+                  <td style={{ padding: "10px 12px 10px 0", fontSize: "13px", fontWeight: "600", color: "#5B6670", width: "34%", verticalAlign: "top" }}>
+                    {row.label}
+                  </td>
+                  <td style={{ padding: "10px 0", fontSize: "14px", color: "#17202A", lineHeight: "1.5", verticalAlign: "top" }}>
+                    {row.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Container>
       </Body>
     </Html>
   );
 }
-
-const bodyStyle = {
-  backgroundColor: "#FAF8F3",
-  fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  margin: "0",
-  padding: "32px 16px",
-  color: "#0B2239",
-};
-
-const containerStyle = {
-  backgroundColor: "#FFFFFF",
-  border: "1px solid #E6E1D6",
-  borderRadius: "16px",
-  maxWidth: "600px",
-  margin: "0 auto",
-  padding: "32px",
-};
-
-const headerBarStyle = {
-  height: "6px",
-  borderRadius: "999px",
-  background: "linear-gradient(90deg, #3DBA8A 0%, #00A88F 33%, #0085A8 66%, #0070C0 100%)",
-  marginBottom: "24px",
-};
-
-const headingStyle = {
-  fontFamily: "Georgia, 'Times New Roman', serif",
-  fontSize: "24px",
-  lineHeight: "1.2",
-  color: "#0B2239",
-  margin: "0 0 12px 0",
-};
-
-const leadStyle = {
-  fontSize: "15px",
-  lineHeight: "1.6",
-  color: "#5B6B7B",
-  margin: "0 0 20px 0",
-};
-
-const hrStyle = {
-  borderColor: "#E6E1D6",
-  margin: "16px 0",
-};
-
-const cellLabelStyle = {
-  padding: "12px 12px 12px 0",
-  fontSize: "13px",
-  fontWeight: "600",
-  color: "#5B6B7B",
-  width: "36%",
-  verticalAlign: "top" as const,
-};
-
-const cellValueStyle = {
-  padding: "12px 0",
-  fontSize: "14px",
-  color: "#0B2239",
-  lineHeight: "1.55",
-  verticalAlign: "top" as const,
-};

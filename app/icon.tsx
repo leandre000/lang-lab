@@ -14,14 +14,14 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           borderRadius: "8px",
-          background: "linear-gradient(135deg, #3DBA8A 0%, #00A88F 40%, #0070C0 100%)",
+          backgroundColor: "#117A73",
           color: "#FFFFFF",
           fontSize: "18px",
           fontWeight: 700,
-          fontFamily: "Georgia, serif",
+          fontFamily: "sans-serif",
         }}
       >
-        L
+        R
       </div>
     ),
     { ...size }

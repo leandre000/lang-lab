@@ -2,67 +2,49 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import type { ThreadNode } from "@/lib/config";
-import { cn } from "@/lib/utils";
 
 /**
- * Large, faint SVG of The Thread + soft radial gradient glows
- * behind the Hero content (pure CSS/SVG for zero main-thread cost).
+ * Large, faint Thread SVG + soft radial glows behind the dark Navy Hero.
  */
 export function HeroThreadBackdrop() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      {/* Soft radial gradient glows (no expensive CSS blur filter) */}
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
-        className="absolute -top-36 -right-32 h-[520px] w-[520px] rounded-full"
+        className="absolute -top-32 -right-24 h-[520px] w-[520px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(61,186,138,0.14) 0%, rgba(0,168,143,0.05) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(17,122,115,0.28) 0%, rgba(17,122,115,0.06) 50%, transparent 72%)",
         }}
       />
       <div
-        className="absolute top-1/4 -left-40 h-[480px] w-[480px] rounded-full"
+        className="absolute -bottom-32 -left-24 h-[460px] w-[460px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(0,112,192,0.11) 0%, rgba(0,133,168,0.04) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(240,166,60,0.14) 0%, rgba(240,166,60,0.02) 50%, transparent 72%)",
         }}
       />
 
-      {/* Large faint Hero Thread SVG */}
       <svg
-        viewBox="0 0 1440 640"
+        viewBox="0 0 1440 620"
         fill="none"
-        className="absolute inset-x-0 top-12 mx-auto w-[1240px] max-w-none opacity-[0.22]"
+        className="absolute inset-x-0 top-10 mx-auto w-[1240px] max-w-none opacity-[0.22]"
       >
-        <defs>
-          <linearGradient id="heroThreadGrad" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3DBA8A" />
-            <stop offset="33%" stopColor="#00A88F" />
-            <stop offset="66%" stopColor="#0085A8" />
-            <stop offset="100%" stopColor="#0070C0" />
-          </linearGradient>
-        </defs>
-
         <path
-          d="M 110 470 C 310 470, 320 220, 520 220 C 710 220, 740 420, 930 370 C 1100 325, 1140 165, 1330 165"
-          stroke="url(#heroThreadGrad)"
-          strokeWidth="3"
+          d="M 80 460 C 290 460, 320 200, 540 200 C 740 200, 770 400, 970 340 C 1140 288, 1180 150, 1360 150"
+          stroke="#117A73"
+          strokeWidth="2.5"
           strokeLinecap="round"
-          strokeDasharray="8 8"
+          strokeDasharray="7 7"
         />
-
         {[
-          { cx: 110, cy: 470, r: 8 },
-          { cx: 520, cy: 220, r: 8 },
-          { cx: 930, cy: 370, r: 8 },
-          { cx: 1330, cy: 165, r: 9 },
+          { cx: 80, cy: 460 },
+          { cx: 540, cy: 200 },
+          { cx: 970, cy: 340 },
+          { cx: 1360, cy: 150 },
         ].map((pt, i) => (
           <g key={i}>
-            <circle cx={pt.cx} cy={pt.cy} r={pt.r + 10} fill="url(#heroThreadGrad)" opacity="0.16" />
-            <circle cx={pt.cx} cy={pt.cy} r={pt.r} fill="#FAF8F3" stroke="url(#heroThreadGrad)" strokeWidth="3" />
+            <circle cx={pt.cx} cy={pt.cy} r="16" fill="#117A73" opacity="0.2" />
+            <circle cx={pt.cx} cy={pt.cy} r="7" fill="#17202A" stroke="#117A73" strokeWidth="2.5" />
           </g>
         ))}
       </svg>
@@ -71,59 +53,52 @@ export function HeroThreadBackdrop() {
 }
 
 /**
- * Scroll-driven 4-node Thread SVG (Claim -> Evidence -> Reasoning -> Conclusion)
- * with plain-language explanation beside each node.
+ * Scroll-driven 4-node Thread (Claim -> Evidence -> Reasoning -> Conclusion)
+ * lighting up in Teal (#117A73) as the user scrolls in "What we do".
  */
-export function TheThreadInteractive({ nodes }: { nodes: readonly ThreadNode[] }) {
+export function TheThreadScroll({
+  nodes,
+}: {
+  nodes: readonly { id: string; title: string }[];
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 75%", "end 65%"],
+    offset: ["start 80%", "end 65%"],
   });
 
   const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const nodeThresholds = [0.05, 0.32, 0.62, 0.88] as const;
 
   return (
-    <div ref={containerRef} className="relative mx-auto max-w-4xl">
-      {/* Vertical SVG spine on left/center */}
-      <div className="relative pl-14 sm:pl-20">
+    <div
+      ref={containerRef}
+      className="relative mx-auto mt-14 rounded-[20px] border border-[#E4E2DB] bg-white px-6 py-8 shadow-[0_6px_24px_rgba(23,32,42,0.04)] sm:px-10 sm:py-10"
+    >
+      <div className="mb-6 flex items-center justify-between">
+        <span className="font-mono-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#117A73]">
+          THE ARGUMENT THREAD
+        </span>
+        <span className="text-xs text-[#5B6670]">Every step defended</span>
+      </div>
+
+      <div className="relative">
+        {/* Horizontal SVG path for md+ */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 40 600"
+          viewBox="0 0 900 40"
           fill="none"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute top-4 bottom-4 left-4 h-[calc(100%-32px)] w-8 sm:left-6"
+          className="pointer-events-none hidden h-10 w-full md:block"
         >
-          <defs>
-            <linearGradient id="threadSpineGrad" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#3DBA8A" />
-              <stop offset="35%" stopColor="#00A88F" />
-              <stop offset="70%" stopColor="#0085A8" />
-              <stop offset="100%" stopColor="#0070C0" />
-            </linearGradient>
-          </defs>
-          {/* Base track */}
-          <path
-            d="M 20 8 C 28 140, 12 240, 20 320 C 28 400, 12 500, 20 592"
-            stroke="#E6E1D6"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          {/* Scroll-driven animated thread */}
+          <path d="M 40 20 L 860 20" stroke="#E4E2DB" strokeWidth="3" strokeLinecap="round" />
           {prefersReducedMotion ? (
-            <path
-              d="M 20 8 C 28 140, 12 240, 20 320 C 28 400, 12 500, 20 592"
-              stroke="url(#threadSpineGrad)"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
+            <path d="M 40 20 L 860 20" stroke="#117A73" strokeWidth="3" strokeLinecap="round" />
           ) : (
             <motion.path
-              d="M 20 8 C 28 140, 12 240, 20 320 C 28 400, 12 500, 20 592"
-              stroke="url(#threadSpineGrad)"
+              d="M 40 20 L 860 20"
+              stroke="#117A73"
               strokeWidth="3.5"
               strokeLinecap="round"
               style={{ pathLength }}
@@ -131,79 +106,19 @@ export function TheThreadInteractive({ nodes }: { nodes: readonly ThreadNode[] }
           )}
         </svg>
 
-        <ol className="space-y-8 sm:space-y-10">
+        <ol className="grid gap-4 md:-mt-7 md:grid-cols-4 md:gap-6">
           {nodes.map((node, index) => (
-            <ThreadNodeRow
-              key={node.id}
-              node={node}
-              index={index}
-              scrollYProgress={scrollYProgress}
-              threshold={nodeThresholds[index] ?? 0.5}
-              prefersReducedMotion={Boolean(prefersReducedMotion)}
-            />
+            <li key={node.id} className="flex items-center gap-3 md:flex-col md:items-start md:gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#117A73] bg-[#E3F1F0] font-mono-label text-xs font-bold text-[#0E655F]">
+                0{index + 1}
+              </span>
+              <span className="font-display text-lg font-semibold text-[#17202A]">
+                {node.title}
+              </span>
+            </li>
           ))}
         </ol>
       </div>
     </div>
-  );
-}
-
-function ThreadNodeRow({
-  node,
-  index,
-  scrollYProgress,
-  threshold,
-  prefersReducedMotion,
-}: {
-  node: ThreadNode;
-  index: number;
-  scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
-  threshold: number;
-  prefersReducedMotion: boolean;
-}) {
-  const scale = useTransform(
-    scrollYProgress,
-    [Math.max(0, threshold - 0.14), threshold],
-    prefersReducedMotion ? [1, 1] : [0.97, 1]
-  );
-
-  const nodeColors = ["#3DBA8A", "#00A88F", "#0085A8", "#0070C0"];
-  const color = nodeColors[index] ?? "#00A88F";
-
-  return (
-    <motion.li
-      style={{ scale }}
-      className="relative flex flex-col gap-2 rounded-[20px] border border-[#E6E1D6] bg-white p-6 shadow-[0_4px_20px_rgba(11,34,57,0.04)] sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-7"
-    >
-      {/* Illuminated node dot aligned with spine */}
-      <span
-        aria-hidden="true"
-        className="absolute -left-[46px] top-8 flex h-7 w-7 items-center justify-center rounded-full border-2 bg-[#FAF8F3] shadow-xs sm:-left-[62px]"
-        style={{ borderColor: color }}
-      >
-        <span
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: color }}
-        />
-      </span>
-
-      <div className="flex items-center gap-3 sm:w-48 sm:shrink-0">
-        <span
-          className={cn(
-            "inline-flex h-8 w-8 items-center justify-center rounded-full border bg-[#FAF8F3] text-xs font-semibold text-[#0B2239]"
-          )}
-          style={{ borderColor: color }}
-        >
-          0{index + 1}
-        </span>
-        <h3 className="font-display text-2xl font-semibold text-[#0B2239]">
-          {node.title}
-        </h3>
-      </div>
-
-      <p className="max-w-[52ch] text-[15px] leading-[1.65] text-[#5B6B7B] sm:text-base">
-        {node.summary}
-      </p>
-    </motion.li>
   );
 }
